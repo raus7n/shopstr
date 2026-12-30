@@ -431,19 +431,24 @@ const ShopProfileForm = ({ isOnboarding = false }: ShopProfileFormProps) => {
         ...buildStorefrontConfig(shopSlug || loadedStorefront?.shopSlug || ""),
       };
     }
-    await createNostrShopEvent(
-      nostr!,
-      signer!,
-      JSON.stringify(transformedData)
-    );
-    shopContext.updateShopData({
-      pubkey: userPubkey!,
-      content: transformedData,
-      created_at: 0,
-    });
-    setIsUploadingShopProfile(false);
-    if (isOnboarding) {
-      router.push("/marketplace");
+    try {
+      await createNostrShopEvent(
+        nostr!,
+        signer!,
+        JSON.stringify(transformedData)
+      );
+      shopContext.updateShopData({
+        pubkey: userPubkey!,
+        content: transformedData,
+        created_at: 0,
+      });
+      if (isOnboarding) {
+        router.push("/marketplace");
+      }
+    } catch (error) {
+      console.error("Failed to save shop profile:", error);
+    } finally {
+      setIsUploadingShopProfile(false);
     }
   };
 

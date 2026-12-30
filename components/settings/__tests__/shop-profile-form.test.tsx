@@ -192,6 +192,24 @@ describe("ShopProfileForm", () => {
     expect(saveButton).toBeEnabled();
   });
 
+  test("re-enables Save Shop when publishing fails", async () => {
+    jest.spyOn(console, "error").mockImplementation(() => {});
+    mockCreateNostrShopEvent.mockRejectedValue(new Error("rejected"));
+    const user = userEvent.setup();
+    const { mockUpdateShopData } = renderWithProviders(
+      <ShopProfileForm isOnboarding={true} />
+    );
+
+    await user.type(await screen.findByLabelText("Shop Name"), "My Shop");
+    const saveButton = screen.getByRole("button", { name: /Save Shop/i });
+    await user.click(saveButton);
+
+    await waitFor(() => expect(saveButton).toBeEnabled());
+    expect(createNostrShopEvent).toHaveBeenCalledTimes(1);
+    expect(mockUpdateShopData).not.toHaveBeenCalled();
+    expect(mockRouterPush).not.toHaveBeenCalled();
+  });
+
   test("redirects after submission if isOnboarding is true", async () => {
     mockCreateNostrShopEvent.mockResolvedValue({});
     const user = userEvent.setup();
